@@ -1,0 +1,10 @@
+[
+  {
+    "id": 1797663675206,
+    "name": "dummy profile",
+    "email": "dummyp510@gmail.com",
+    "salt": "af1f01c53dabf7f380d9a9ba79ffa462",
+    "hash": "83ad7c56615a24f0452c652bec6b3a6bf508dea5a30dad0625b3417de4712b4b5e8308b1229ec5471c40e2aad004832018cbf64e4e86d565a96cf8a10cdd88fd",
+    "createdAt": "2026-12-19T07:01:15.206Z"
+  }
+]
