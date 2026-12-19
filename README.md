@@ -78,7 +78,7 @@ Open the Buneko folder in Visual Studio Code.
 
 ### 3. Run the website
 
-Open `index.html` using the Live Server extension.
+Install the server dependencies with `npm install`, then run `npm start` from the project folder. Open `http://localhost:3000` in your browser. Signup and login need the Node server so they can save and check accounts in the local SQLite database; opening the HTML files with Live Server will not run those API routes.
 
 ## 👥 Target Users
 

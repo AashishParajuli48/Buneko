@@ -25,7 +25,7 @@ const bad = (res, msg, code = 400) => res.status(code).json({ error: msg });
 
 // ---------- Auth ----------
 app.post('/api/signup', (req, res) => {
-  const b = req.body, name = str(b.name), phone = str(b.phone, 20), email = str(b.email, 120).toLowerCase(), business = str(b.business), pw = b.password;
+  const b = req.body || {}, name = str(b.name), phone = str(b.phone, 20), email = str(b.email, 120).toLowerCase(), business = str(b.business), pw = b.password;
   if (name.length < 2) return bad(res, 'Please enter your full name.');
   if (!PHONE.test(phone)) return bad(res, 'Please enter a valid phone number.');
   if (!EMAIL.test(email)) return bad(res, 'Please enter a valid email address.');
@@ -33,9 +33,16 @@ app.post('/api/signup', (req, res) => {
   if (typeof pw !== 'string' || pw.length < 8 || pw.length > 72 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return bad(res, 'Password must be 8-72 characters with at least one letter and one number.');
   if (pw !== b.confirm) return bad(res, 'Passwords do not match.');
   if (!b.terms) return bad(res, 'Please accept the Terms and Conditions.');
-  if (db.prepare('SELECT 1 FROM users WHERE email=?').get(email)) return bad(res, 'An account with this email already exists. Try logging in.', 409);
-  db.prepare('INSERT INTO users(name,phone,email,business,password) VALUES(?,?,?,?,?)').run(name, phone, email, business, bcrypt.hashSync(pw, 12));
-  res.json({ ok: true });
+  try {
+    if (db.prepare('SELECT 1 FROM users WHERE email=?').get(email)) return bad(res, 'An account with this email already exists. Try logging in.', 409);
+    db.prepare('INSERT INTO users(name,phone,email,business,password) VALUES(?,?,?,?,?)').run(name, phone, email, business, bcrypt.hashSync(pw, 12));
+    res.json({ ok: true });
+  } catch (err) {
+    // A unique constraint can still happen if two signup requests race.
+    if (err.code === 'SQLITE_CONSTRAINT_UNIQUE') return bad(res, 'An account with this email already exists. Try logging in.', 409);
+    console.error('Signup failed:', err);
+    return bad(res, 'We could not create your account right now. Please try again.', 500);
+  }
 });
 
 app.post('/api/login', (req, res) => {
@@ -153,6 +160,10 @@ app.use('/css', express.static(path.join(__dirname, 'css')));
 app.use('/js', express.static(path.join(__dirname, 'js')));
 app.use('/api', (q, r) => bad(r, 'Not found.', 404));
 app.use((q, r) => r.status(404).redirect('/welcome.html'));
-app.use((err, q, r, n) => bad(r, 'Something went wrong on our side.', 500));
+app.use((err, q, r, n) => {
+  console.error('Request failed:', err);
+  if (r.headersSent) return n(err);
+  bad(r, 'Something went wrong on our side. Please check the server and try again.', 500);
+});
 
 app.listen(PORT, () => console.log(`Buneko is running at http://localhost:${PORT}`));

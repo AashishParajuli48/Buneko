@@ -10,7 +10,12 @@ function toast(msg, type = 'ok') {
   const e = document.createElement('div'); e.className = 'toast ' + type; e.textContent = msg; t.append(e); setTimeout(() => e.remove(), 3800);
 }
 async function api(url, method = 'GET', body) {
-  const r = await fetch(url, { method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  let r;
+  try {
+    r = await fetch(url, { method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  } catch {
+    throw new Error('Cannot reach Buneko. Start the server with “npm start” and open http://localhost:3000.');
+  }
   let d = {}; try { d = await r.json(); } catch {}
   if (r.status === 401 && !url.includes('/login')) { location.href = 'login.html'; throw new Error('Please log in first.'); }
   if (!r.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
