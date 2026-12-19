@@ -1,0 +1,18 @@
+# Node.js dependencies
+node_modules/
+
+# SQLite database files
+*.sqlite
+*.sqlite3
+*.db
+
+# Environment variables and secrets
+.env
+
+# VS Code editor settings
+.vscode/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
