@@ -38,6 +38,8 @@ AI-powered tools were used during the development of Buneko to improve productiv
 - **Claude:** Assisted with code generation, code improvement, and debugging.
 - **VS Code AI / Codex:** Helped with writing, editing, and managing project code.
 
+- **NOTE:** The files which are created by AI has comment 'AI Used' at the top.
+
 ### How We Used AI
 
 - Brainstorming and refining the Buneko concept.

@@ -1,4 +1,5 @@
 /* Buneko: one theme for every page */
+/*AI used*/
 :root{--bg:#f4f8f6;--surface:#fff;--ink:#0b1f3a;--muted:#5b6a7d;--line:#e3e8ef;--brand:#16c172;--brand-d:#0a8a4e;--brand-dd:#076c3d;--tint:#e4f7ee;--warn:#fff4d6;--warn-ink:#6b4e00;--bad:#c0392b;--bad-tint:#fdecea;--r:14px;--shadow:0 1px 2px rgba(11,31,58,.05),0 6px 20px rgba(11,31,58,.06)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
