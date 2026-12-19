@@ -62,7 +62,7 @@ const demoReady=page==="login"?seedDemo(false):Promise.resolve();
 /* ---------- route guard ---------- */
 const user=session();
 const AUTH=["login","signup"];
-const PUBLIC=["welcome","login","signup"];
+const PUBLIC=["welcome","login","signup","ideas"];
 if(!PUBLIC.includes(page)&&!user){location.replace("login.html");return}
 if((AUTH.includes(page)||page==="welcome")&&user){location.replace("home.html");return}
 
@@ -408,6 +408,52 @@ P.marketplace=()=>{
     }
   });
   render();
+};
+
+/* business ideas (public page: works before signup) */
+P.ideas=()=>{
+  const B=window.BunekoIdeas,KEY="buneko_ideas",f=$("#ideaForm");
+  if(user)$("#topnav").innerHTML='<a class="login" href="home.html">Back to home</a>';
+  const opts=(id,name,list,type)=>$("#o-"+id).innerHTML=list.map(x=>`<label class="opt"><input type="${type}" name="${name}" value="${x[0]}"><span>${esc(x[1])}</span></label>`).join("");
+  opts("interests","interests",B.INTERESTS,"checkbox");opts("skills","skills",B.SKILLS,"checkbox");opts("strengths","strengths",B.STRENGTHS,"checkbox");
+  opts("work","work",B.WORK,"checkbox");opts("hours","hours",B.HOURS,"radio");opts("location","location",B.LOCATION,"radio");opts("team","team",B.TEAM,"radio");
+  opts("exp","exp",B.EXP,"radio");opts("risk","risk",B.RISK,"radio");opts("speed","speed",B.SPEED,"radio");opts("goal","goal",B.GOAL,"radio");
+  $("#o-cap").innerHTML=B.CAP_PRESETS.map(v=>`<button class="chip" type="button" data-cap="${v}">${B.rsf(v)}</button>`).join("");
+  $("#o-cap").onclick=e=>{const b=e.target.closest("[data-cap]");if(b)$("#capital").value=b.dataset.cap};
+  const DEFAULTS={hours:"15",location:"city",team:"solo",exp:"0",risk:"2",speed:"mid",goal:"side"};
+  const vals=n=>$$(`input[name="${n}"]:checked`,f).map(i=>i.value);
+  function apply(a){
+    $$("input[type=checkbox],input[type=radio]",f).forEach(i=>i.checked=false);
+    ["interests","skills","strengths","work"].forEach(n=>(a[n]||[]).forEach(v=>{const i=$(`input[name="${n}"][value="${v}"]`,f);if(i)i.checked=true}));
+    Object.keys(DEFAULTS).forEach(n=>{const i=$(`input[name="${n}"][value="${a[n]!=null?a[n]:DEFAULTS[n]}"]`,f);if(i)i.checked=true});
+    $("#capital").value=a.capital!=null?a.capital:"";
+  }
+  function collect(){return{interests:vals("interests"),skills:vals("skills"),strengths:vals("strengths"),work:vals("work"),
+    capital:parseFloat($("#capital").value),hours:+vals("hours")[0],location:vals("location")[0],team:vals("team")[0],exp:+vals("exp")[0],risk:+vals("risk")[0],speed:vals("speed")[0],goal:vals("goal")[0]}}
+  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join("");
+  function show(res){
+    const box=$("#results"),cta=user?'<a class="btn" href="home.html">Back to home</a>':'<a class="btn" href="signup.html">Create account</a>';
+    if(!res.length){box.innerHTML='<div class="card empty" style="margin-top:24px"><b>No ideas fit these answers yet.</b><br>The lowest startup cost in our list is about '+B.rsf(Math.min(...B.IDEAS.map(i=>i.capMin)))+'. Try a higher starting amount, more weekly hours or a different place to work, then show ideas again.</div>';return}
+    box.innerHTML=`<h2 style="margin:32px 0 6px">Your top ${res.length} ideas</h2><p class="sub">Best match first. Each score shows how well the idea fits your answers.</p>`+res.map(r=>{
+      const i=r.idea,lb=B.label(r.score),pc=r.score>=75?"ok":r.score>=55?"low":"grey";
+      return `<article class="card idea"><div class="ihead"><div class="ie" aria-hidden="true">${i.e}</div><div class="it"><h3>${esc(i.name)}</h3><span class="pill ${pc}">${lb}</span></div><div class="score"><b>${r.score}%</b><small>match</small></div></div>
+      <p>${esc(i.blurb)}</p>
+      <div class="facts"><div><small>Typical startup cost</small><b>${B.rsf(i.capMin)} to ${B.rsf(i.capMax)}</b></div><div><small>Time needed</small><b>About ${i.hours} hrs a week</b></div><div><small>First profit</small><b>${B.PROFIT[i.profit]}</b></div><div><small>Risk</small><b>${B.RISKL[i.risk]}</b></div></div>
+      <div class="cols"><div><h4>Why it fits you</h4>${r.why.length?`<ul>${li(r.why)}</ul>`:'<p class="muted">It fits your money, time and situation. Add interests and skills for a closer match.</p>'}</div><div><h4>Keep in mind</h4><ul>${li(r.warn)}</ul></div></div>
+      <h4>First steps</h4><ol>${li(i.steps)}</ol></article>`}).join("")+
+      `<div class="card cta"><div><h3 style="margin-bottom:4px">Ready to start?</h3><p class="muted">${user?"Track your products, stock, sales and profit in Buneko.":"Create a free Buneko account to track your products, stock, sales and profit from day one."}</p></div>${cta}</div>`;
+    box.scrollIntoView({behavior:"smooth"});
+  }
+  f.onsubmit=e=>{
+    e.preventDefault();const a=collect(),err=$("#iderr");
+    let m="";
+    if(!(a.capital>=0))m="Enter how much you can invest to start. Use 0 if you have no money to invest yet.";
+    else if(!a.interests.length&&!a.skills.length)m="Pick at least one interest or skill so we can match ideas to you.";
+    err.textContent=m;err.hidden=!m;if(m){(a.capital>=0?$("#o-interests"):$("#capital")).scrollIntoView({block:"center"});return}
+    write(KEY,a);show(B.recommend(a));
+  };
+  $("#reset").onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}apply({});$("#results").innerHTML="";$("#iderr").hidden=true;window.scrollTo({top:0,behavior:"smooth"})};
+  apply(read(KEY,{}));
 };
 
 /* news */
