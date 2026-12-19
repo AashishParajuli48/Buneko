@@ -1,12 +1,10 @@
 
 # Buneko 🚀
 ### Turn Your Budget Into a Business Opportunity
-
+<!-- AI used -->
 ## About Buneko
 
-Buneko is a business-startup assistance platform designed specifically for people in Pokhara, Nepal.
-
-The platform helps aspiring entrepreneurs discover suitable business opportunities based on their available budget and the local market environment of Pokhara.
+Buneko is a business-startup assistance platform designed specifically for people in Nepal.
 
 Users provide their estimated investment budget, and Buneko suggests relevant business ideas that align with their financial capacity and potential market opportunities.
 
