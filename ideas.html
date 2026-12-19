@@ -1,0 +1,41 @@
+<!-- AI Used -->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Business ideas for you | Buneko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css"></head><body data-page="ideas">
+<header class="lp-top"><div class="in"><a class="logo" href="index.html"><i>B</i>Buneko</a>
+<nav aria-label="Main" id="topnav"><a href="signup.html">Create account</a><a class="login" href="login.html">Log in</a></nav></div></header>
+
+<main class="wrapi">
+<h1>Find a business idea that fits you</h1>
+<p class="sub" style="font-size:17px;max-width:60ch">Tell us about your interests, skills, money and time. We will suggest business ideas that match, and explain why each one fits or where to be careful.</p>
+
+<form id="ideaForm" novalidate>
+<section class="card"><h3>What do you enjoy?</h3><p class="sub" style="margin-bottom:14px">Pick as many as you like.</p><div class="opts" id="o-interests"></div></section>
+<section class="card"><h3>What can you do?</h3><p class="sub" style="margin-bottom:14px">Your skills, even if you learned them at home.</p><div class="opts" id="o-skills"></div></section>
+<section class="card"><h3>What are you naturally good at?</h3><p class="sub" style="margin-bottom:14px">Your talents and personality strengths.</p><div class="opts" id="o-strengths"></div></section>
+
+<section class="card"><h3>Money and time</h3>
+<label>How much can you invest to start (Rs)?<input id="capital" name="capital" type="number" min="0" step="1000" inputmode="numeric" placeholder="For example 100000"></label>
+<div class="opts" id="o-cap" style="margin:-6px 0 20px"></div>
+<p class="q">How much time can you give each week?</p><div class="opts" id="o-hours"></div></section>
+
+<section class="card"><h3>How you want to work</h3>
+<p class="q">Where would you like to work? <span class="muted">(Pick any, or leave blank if you are open to anything.)</span></p><div class="opts" id="o-work"></div>
+<p class="q">Where do you live?</p><div class="opts" id="o-location"></div>
+<p class="q">Who will run it?</p><div class="opts" id="o-team"></div></section>
+
+<section class="card"><h3>Your situation</h3>
+<p class="q">Business experience</p><div class="opts" id="o-exp"></div>
+<p class="q">How do you feel about risk?</p><div class="opts" id="o-risk"></div>
+<p class="q">How soon do you need income?</p><div class="opts" id="o-speed"></div>
+<p class="q">What is your main goal?</p><div class="opts" id="o-goal"></div></section>
+
+<p class="msg bad" id="iderr" role="alert" hidden></p>
+<div class="row"><button class="btn big" type="submit">Show my ideas</button><button class="btn grey big" type="button" id="reset">Start over</button></div>
+</form>
+
+<div id="results" aria-live="polite"></div>
+<p class="muted" style="font-size:13px;margin-top:28px;max-width:70ch">These suggestions come from simple rules that compare your answers with a list of common small businesses. Costs and timelines are rough guides, so check prices, rules and demand in your own area before you invest. This is not financial advice.</p>
+</main>
+<script src="js/ideas.js"></script><script src="js/script.js"></script></body></html>
