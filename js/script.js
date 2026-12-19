@@ -1,5 +1,5 @@
+// AI Useds
 /* Buneko: shared script. Data is kept in this browser (localStorage). */
-/* AI Used */
 (function(){
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
@@ -220,6 +220,7 @@ P.inventory=()=>{
     cats();dlg.showModal();f.elements.name.focus();
   }
   $("#add").onclick=()=>open();
+  $("#add2").onclick=()=>open();
   $("#cancel").onclick=()=>dlg.close();
   $("#rows").onclick=e=>{
     const d=db(),b=e.target.closest("button");if(!b)return;
