@@ -1,4 +1,3 @@
-::: {align="center"}
 # 🌱 BUNEKO
 
 ### **Business Kickstarter**
