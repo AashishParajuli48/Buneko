@@ -164,26 +164,58 @@ P.home=()=>{
 
 /* inventory */
 P.inventory=()=>{
-  const dlg=$("#pm"),f=$("#pf");
-  const nextCode=d=>"P"+pad(String(Math.max(0,...d.products.map(p=>parseInt(String(p.code).replace(/\D/g,""))||0))+1).padStart(3,"0"));
+  const dlg=$("#pm"),f=$("#pf"),mdlg=$("#monthlyEmailModal");
+  const FAST=20,MEDIUM=5; /* units sold in the last 30 days */
+  const SPEED={fast:["Fast","ok"],medium:["Medium","low"],slow:["Slow","grey"]};
+  let aiQ="mostSold",view=[],chart;
+  const nextCode=d=>"P"+String(Math.max(0,...d.products.map(p=>parseInt(String(p.code).replace(/\D/g,""))||0))+1).padStart(3,"0");
+  function info(d){
+    const cut=new Date();cut.setDate(cut.getDate()-30);const c=ymd(cut),by={};
+    d.sales.forEach(x=>{const o=by[x.pid]||(by[x.pid]={sold:0,recent:0});o.sold+=x.qty;if(x.date>=c)o.recent+=x.qty});
+    return d.products.map(p=>{const o=by[p.id]||{sold:0,recent:0};return{...p,sold:o.sold,recent:o.recent,speed:o.recent>=FAST?"fast":o.recent>=MEDIUM?"medium":"slow"}});
+  }
   function cats(){
-    const d=db(),c=[...new Set(d.products.map(p=>p.category))].sort();
-    const cur=$("#cat").value;
+    const d=db(),c=[...new Set(d.products.map(p=>p.category))].sort(),cur=$("#cat").value;
     $("#cat").innerHTML='<option value="">All categories</option>'+c.map(x=>`<option>${esc(x)}</option>`).join("");$("#cat").value=c.includes(cur)?cur:"";
     $("#cats").innerHTML=c.map(x=>`<option value="${esc(x)}">`).join("");
   }
+  function answer(list){
+    const el=$("#aiAnswerText");
+    if(!list.length){el.innerHTML="<strong>No products found</strong> in the current view.";return}
+    const b=n=>"<strong>"+esc(n)+"</strong>",max=k=>list.reduce((a,x)=>x[k]>a[k]?x:a,list[0]);
+    let h;
+    if(aiQ==="mostSold"){const t=max("sold");h=t.sold?`${b(t.name)} is the most sold product with <strong>${t.sold} sold</strong> (${t.quantity} left in stock).`:"No sales have been recorded for these products yet."}
+    else if(aiQ==="leastStock"){const t=list.reduce((a,x)=>x.quantity<a.quantity?x:a,list[0]);h=`${b(t.name)} has the lowest stock: <strong>${t.quantity} left</strong> (${t.sold} sold).`}
+    else if(aiQ==="totalSold")h=`Total items sold: <strong>${list.reduce((a,x)=>a+x.sold,0)}</strong>. Total remaining stock: <strong>${list.reduce((a,x)=>a+x.quantity,0)}</strong>.`;
+    else if(aiQ==="fastMoving"){const t=max("recent");h=t.recent?`${b(t.name)} sells fastest: <strong>${t.recent} sold</strong> in the last 30 days (${t.quantity} left).`:"No sales in the last 30 days yet."}
+    else{const r=list.filter(x=>status(x)!=="ok");h=r.length?"Needs restocking: "+r.map(x=>b(x.name)+" ("+x.quantity+" left)").join(", ")+".":"All products have enough stock right now."}
+    el.innerHTML=h;
+  }
+  function extras(all){
+    const n={fast:0,medium:0,slow:0};all.forEach(p=>n[p.speed]++);
+    const c=$("#speedChart"),e=$("#spe"),noLib=!window.Chart,none=!all.length;
+    if(chart){chart.destroy();chart=null}
+    c.hidden=none||noLib;e.hidden=!(none||noLib);
+    e.textContent=noLib?"Chart could not load. Check your internet connection.":"Add products to see how fast they sell.";
+    if(!none&&!noLib)chart=new Chart(c,{type:"bar",data:{labels:["Fast","Medium","Slow"],datasets:[{data:[n.fast,n.medium,n.slow],backgroundColor:["#16c172","#f0b429","#9aa7b8"],borderRadius:8,barPercentage:.55}]},
+      options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.parsed.y+" product(s)"}}},scales:{y:{beginAtZero:true,ticks:{stepSize:1,precision:0}},x:{grid:{display:false}}}}});
+    const top=all.filter(p=>p.sold>0).sort((x,y)=>y.sold-x.sold).slice(0,4);
+    $("#topSell").innerHTML=top.length?`<div class="list">${top.map((p,i)=>`<div class="li"><div class="rk"><span class="rank">${i+1}</span><div>${esc(p.name)}<small>${p.quantity} left</small></div></div><b>${p.sold} sold</b></div>`).join("")}</div>`:'<div class="empty">Best sellers appear after your first sale.</div>';
+    $("#tot").innerHTML=`<span>Total left: ${all.reduce((a,x)=>a+x.quantity,0)}</span><span>Total sold: ${all.reduce((a,x)=>a+x.sold,0)}</span>`;
+  }
   function render(){
-    const d=db(),q=$("#q").value.trim().toLowerCase(),cat=$("#cat").value,st=$("#st").value;
-    const list=d.products.filter(p=>(!q||(p.name+" "+p.code).toLowerCase().includes(q))&&(!cat||p.category===cat)&&(!st||status(p)===st));
-    $("#rows").innerHTML=list.map(p=>{const s=STAT[status(p)];return`<tr><td>${esc(p.code)}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.category)}</td><td>${p.quantity}</td><td>${rs(p.purchase_price)}</td><td>${rs(p.selling_price)}</td><td><span class="pill ${s[1]}">${s[0]}</span></td>
-      <td><div class="acts"><button class="btn sm sec" data-e="${p.id}">Edit</button><button class="btn sm danger" data-d="${p.id}">Delete</button></div></td></tr>`}).join("");
+    const d=db(),all=info(d),q=$("#q").value.trim().toLowerCase(),cat=$("#cat").value,st=$("#st").value;
+    const list=all.filter(p=>(!q||(p.name+" "+p.code).toLowerCase().includes(q))&&(!cat||p.category===cat)&&(!st||status(p)===st));
+    view=list;
+    $("#rows").innerHTML=list.map(p=>{const s=STAT[status(p)],sp=SPEED[p.speed];return`<tr><td>${esc(p.code)}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.category)}</td><td>${p.quantity} left</td><td>${p.sold} sold</td><td><span class="pill ${sp[1]}">${sp[0]}</span></td><td>${rs(p.purchase_price)}</td><td>${rs(p.selling_price)}</td><td><span class="pill ${s[1]}">${s[0]}</span></td>
+      <td><div class="acts"><button class="btn sm" data-r="${p.id}">Restock</button><button class="btn sm sec" data-e="${p.id}">Edit</button><button class="btn sm danger" data-d="${p.id}">Delete</button></div></td></tr>`}).join("");
     $("#empty").innerHTML=list.length?"":d.products.length?'<div class="empty">No products match your search or filters.</div>':'<div class="empty">You have not added any products yet.<br><button class="btn sm" id="addEmpty">Add your first product</button></div>';
     const ae=$("#addEmpty");if(ae)ae.onclick=()=>open();
+    answer(list);extras(all);
   }
   function open(p){
     f.reset();$("#pt").textContent=p?"Edit product":"Add product";f.elements.id.value=p?p.id:"";
-    if(p)["name","category","quantity","low_stock","purchase_price","selling_price"].forEach(k=>f.elements[k].value=p[k]);
-    if(p)f.elements.code.value=p.code;
+    if(p){["name","category","quantity","low_stock","purchase_price","selling_price"].forEach(k=>f.elements[k].value=p[k]);f.elements.code.value=p.code}
     cats();dlg.showModal();f.elements.name.focus();
   }
   $("#add").onclick=()=>open();
@@ -191,13 +223,14 @@ P.inventory=()=>{
   $("#rows").onclick=e=>{
     const d=db(),b=e.target.closest("button");if(!b)return;
     if(b.dataset.e)open(d.products.find(p=>p.id===b.dataset.e));
+    if(b.dataset.r){const p=d.products.find(x=>x.id===b.dataset.r),n=p?parseInt(prompt("Add how many units to "+p.name+"?","10")):0;
+      if(p&&n>0){p.quantity+=n;note(d,"Restocked "+p.name+" (+"+n+")");save(d);render()}}
     if(b.dataset.d){const p=d.products.find(x=>x.id===b.dataset.d);
       if(p&&confirm('Delete "'+p.name+'"? Past sales are kept.')){d.products=d.products.filter(x=>x.id!==p.id);note(d,"Deleted product "+p.name);save(d);cats();render()}}
   };
   f.onsubmit=e=>{
     e.preventDefault();
-    const d=db(),g=n=>f.elements[n].value.trim(),id=g("id");
-    const code=g("code")||nextCode(d);
+    const d=db(),g=n=>f.elements[n].value.trim(),id=g("id"),code=g("code")||nextCode(d);
     if(d.products.some(p=>p.code.toLowerCase()===code.toLowerCase()&&p.id!==id)){alert("Product ID "+code+" is already used. Choose another or leave it blank.");return}
     const rec={name:g("name"),category:g("category"),code,quantity:Math.max(0,parseInt(g("quantity"))||0),low_stock:Math.max(0,parseInt(g("low_stock"))||0),purchase_price:+g("purchase_price")||0,selling_price:+g("selling_price")||0};
     if(id){Object.assign(d.products.find(p=>p.id===id),rec);note(d,"Updated product "+rec.name)}
@@ -205,6 +238,37 @@ P.inventory=()=>{
     save(d);dlg.close();cats();render();
   };
   ["q","cat","st"].forEach(i=>$("#"+i).addEventListener("input",render));
+  $("#aiChips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;aiQ=b.dataset.q;$$(".chip",$("#aiChips")).forEach(c=>c.setAttribute("aria-pressed",c===b));answer(view)};
+
+  /* monthly sales report by email */
+  function report(){
+    const d=db(),sales=d.sales.filter(x=>x.date.startsWith(today().slice(0,7))),per={};
+    sales.forEach(x=>{const o=per[x.name]||(per[x.name]={q:0,r:0,p:0});o.q+=x.qty;o.r+=x.qty*x.price;o.p+=x.qty*(x.price-x.cost)});
+    const month=new Date().toLocaleDateString("en-US",{month:"long",year:"numeric"}),names=Object.keys(per).sort((a,b)=>per[b].r-per[a].r);
+    const L=["MONTHLY SALES REPORT - "+user.business,"Month: "+month,"Generated: "+new Date().toLocaleString(),"","SALES BY PRODUCT"];
+    if(names.length)names.forEach(n=>L.push(`- ${n}: ${per[n].q} sold, revenue ${rs(per[n].r)}, profit ${rs(per[n].p)}`));else L.push("- No sales recorded this month.");
+    const sum=k=>names.reduce((a,n)=>a+per[n][k],0);
+    L.push("","SUMMARY","Transactions: "+sales.length,"Items sold: "+sum("q"),"Revenue: "+rs(sum("r")),"Estimated profit: "+rs(sum("p")),"","LOW OR OUT OF STOCK");
+    const low=d.products.filter(p=>status(p)!=="ok");
+    if(low.length)low.forEach(p=>L.push(`- ${p.name}: ${p.quantity} left`));else L.push("- None");
+    L.push("","Sent from Buneko.");return L.join("\n");
+  }
+  $("#btnSendMonthlyEmail").onclick=()=>{
+    $("#emSubject").value="Monthly sales report - "+user.business+" - "+new Date().toLocaleDateString("en-US",{month:"long",year:"numeric"});
+    $("#emBody").value=report();mdlg.showModal();
+  };
+  $("#btnEmailCancel").onclick=()=>mdlg.close();
+  $("#btnCopyReport").onclick=async e=>{
+    const b=e.currentTarget;
+    try{await navigator.clipboard.writeText($("#emBody").value);b.textContent="Copied";setTimeout(()=>b.textContent="Copy report",1500)}
+    catch(err){alert("Could not copy automatically. Select the report text and copy it manually.")}
+  };
+  $("#emForm").onsubmit=e=>{
+    e.preventDefault();
+    const u="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent($("#emTo").value.trim())+"&su="+encodeURIComponent($("#emSubject").value.trim())+"&body="+encodeURIComponent($("#emBody").value);
+    window.open(u,"_blank");mdlg.close();
+  };
+
   cats();render();
   if(new URLSearchParams(location.search).get("add"))open();
 };
