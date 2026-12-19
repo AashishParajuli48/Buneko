@@ -136,6 +136,17 @@ By connecting people's investment budgets with local business opportunities, Bun
 * **Samip Raj Acharya** – Team member
 
 
+## 📄 Project Documents
+- [Project Documentation (PDF)](documentation.pdf)
+- [Project Presentation (PDF)](presentation.pdf)
+
+## ▶️ Setup and Run
+1. Install [Node.js](https://nodejs.org) (LTS version).
+2. Open a terminal in the project folder.
+3. Run: `node server.js`
+4. Open `http://localhost:3000` in your browser.
+
+No extra packages need to be installed.
 ---
 
 **Buneko – Your Budget. Your Business. Your Beginning.** <!-- Buneko README update -->
