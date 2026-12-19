@@ -66,7 +66,7 @@ function initSignup() {
     let bad = false; $$('.err', f).forEach(s => { s.textContent = errs[s.dataset.for] || ''; bad = bad || !!errs[s.dataset.for]; });
     if (bad) return toast('Please fix the highlighted fields.', 'err');
     const b = $('button[type=submit]', f); b.disabled = true; b.textContent = 'Creating account…';
-    try { await api('/api/signup', 'POST', d); toast('Account created. Please log in.'); setTimeout(() => location.href = 'login.html', 900); }
+    try { await api('/api/signup', 'POST', d); toast('Account created. Welcome!'); setTimeout(() => location.href = 'home.html', 900); }
     catch (x) { toast(x.message, 'err'); b.disabled = false; b.textContent = 'Create Account'; }
   };
 }

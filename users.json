@@ -6,5 +6,15 @@
     "salt": "af1f01c53dabf7f380d9a9ba79ffa462",
     "hash": "83ad7c56615a24f0452c652bec6b3a6bf508dea5a30dad0625b3417de4712b4b5e8308b1229ec5471c40e2aad004832018cbf64e4e86d565a96cf8a10cdd88fd",
     "createdAt": "2026-12-19T07:01:15.206Z"
+  },
+  {
+    "id": 1797669863341,
+    "name": "kritagya",
+    "phone": "1234567890",
+    "email": "kritu08130@gmail.com",
+    "business": "dummyp51",
+    "salt": "90185efa5e4b048d47393d699422ce44",
+    "hash": "e5e986e6fc8dceed8cf2e740cd0ddba9574e614ab505815284470f91b5307b1a0e1bc9ced8caf053a2e879ca8cbe93991f43aca6c0b249c6d6548bccbaa30aa7",
+    "createdAt": "2026-12-19T08:44:23.341Z"
   }
 ]
