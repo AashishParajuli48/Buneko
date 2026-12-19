@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profile | Buneko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css"></head><body data-page="profile">
+<div class="app"><aside id="side"></aside><main>
+<h1>Profile</h1><p class="sub">Add a profile picture and check your account details.</p>
+<section class="card"><div class="pf"><div id="pav"></div><div><h3 style="margin-bottom:4px">Profile picture</h3><p class="muted">JPG, PNG or WebP. It is cropped to a square.</p>
+<div class="row"><label class="btn sm" style="margin:0;cursor:pointer">Upload picture<input id="pfile" type="file" accept="image/*" class="sr"></label><button class="btn sm danger" id="prm" type="button" hidden>Remove picture</button></div></div></div>
+<p class="msg" id="pmsg" role="status" hidden style="margin-top:16px"></p></section>
+<section class="card"><h3>Account details</h3><dl class="dl" id="pinfo"></dl></section></main></div>
+<script src="js/script.js"></script></body></html>

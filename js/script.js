@@ -35,7 +35,7 @@ async function hash(email,pw){
 /* ---------- route guard ---------- */
 const user=session();
 const AUTH=["login","signup"];
-const PUBLIC=["welcome","features","login","signup"];
+const PUBLIC=["welcome","login","signup"];
 if(!PUBLIC.includes(page)&&!user){location.replace("login.html");return}
 if((AUTH.includes(page)||page==="welcome")&&user){location.replace("home.html");return}
 
@@ -47,15 +47,33 @@ const status=p=>p.quantity<=0?"out":p.quantity<=p.low_stock?"low":"ok";
 const STAT={ok:["In stock","ok"],low:["Low stock","low"],out:["Out of stock","out"]};
 const ago=ts=>{const m=Math.round((Date.now()-ts)/60000);if(m<1)return"Just now";if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<24)return h+" hr ago";const d=Math.round(h/24);return d+(d===1?" day ago":" days ago")};
 
+/* ---------- avatars ---------- */
+const initials=n=>String(n).trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
+const av=(u,cls="")=>u.avatar?`<img class="av ${cls}" src="${u.avatar}" alt="">`:`<span class="av ${cls}" aria-hidden="true">${esc(initials(u.name))}</span>`;
+function squareImage(file,size){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=size;const m=Math.min(img.width,img.height);
+    c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,size,size);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.85))};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("bad image"))};img.src=url})}
+function setAvatar(data){const list=users(),i=list.findIndex(x=>x.id===user.id);if(i<0)return false;
+  if(data)list[i].avatar=data;else delete list[i].avatar;
+  if(!write(K.users,list))return false;if(data)user.avatar=data;else delete user.avatar;return true}
+
 /* ---------- sidebar (all signed-in pages) ---------- */
 function sidebar(){
   const el=$("#side");if(!el||!user)return;
-  const links=[["home","Home","🏠"],["inventory","Inventory","📦"],["sales","Sales","💰"],["news","Business News","📰"],["features","Features","✨"]];
-  el.innerHTML=`<div class="sbar"><a class="logo" href="home.html"><i>B</i>Buneko</a><button class="ib" id="menu" aria-label="Open menu" aria-expanded="false">☰</button></div>
+  const links=[["home","Home","🏠"],["inventory","Inventory","📦"],["sales","Sales","💰"],["marketplace","Marketplaces","🛒"],["news","Business News","📰"]];
+  el.innerHTML=`<div class="sbar"><a class="logo" href="home.html"><i>B</i>Buneko</a><button class="ib hb" id="hideSide" type="button" aria-label="Hide navigation" title="Hide navigation">«</button><button class="ib" id="menu" type="button" aria-label="Open menu" aria-expanded="false">☰</button></div>
   <nav aria-label="Main">${links.map(l=>`<a href="${l[0]}.html"${l[0]===page?' aria-current="page"':""}><span aria-hidden="true">${l[2]}</span>${l[1]}</a>`).join("")}</nav>
-  <div class="me"><b>${esc(user.name)}</b><span>${esc(user.business)}</span><button class="btn sm" id="logout">Log out</button></div>`;
+  <div class="me"><a class="mine" href="profile.html" title="Your profile">${av(user)}<div><b>${esc(user.name)}</b><small>${esc(user.business)}</small></div></a><button class="btn sm" id="logout">Log out</button></div>`;
   $("#menu").onclick=e=>{const o=el.classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",o)};
   $("#logout").onclick=logout;
+  /* hide / show the navigation bar (remembered) */
+  const app=$(".app"),SK="buneko_side";
+  if(read(SK,0))app.classList.add("collapsed");
+  const setSide=h=>{app.classList.toggle("collapsed",h);write(SK,h?1:0)};
+  const show=document.createElement("button");show.id="showSide";show.type="button";show.className="btn sm sec";show.textContent="☰ Menu";show.setAttribute("aria-label","Show navigation");
+  const old=$("#showSide");if(old)old.remove();
+  $("main",app).prepend(show);show.onclick=()=>setSide(false);$("#hideSide").onclick=()=>setSide(true);
 }
 sidebar();
 
@@ -77,27 +95,6 @@ const P={};
 
 /* welcome: Continue goes to features (link in HTML) */
 P.welcome=()=>{};
-
-/* features slides */
-P.features=()=>{
-  const slides=$$(".slide"),dots=$("#dots"),next=$("#next"),skip=$("#skip");
-  const dest=user?"home.html":"signup.html", skipTo=user?"home.html":"login.html";
-  let i=0;
-  dots.innerHTML=slides.map((s,n)=>`<button aria-label="Go to feature ${n+1}"></button>`).join("");
-  const bs=$$("button",dots);
-  function show(n){
-    i=n;
-    slides.forEach((s,k)=>s.hidden=k!==n);
-    bs.forEach((b,k)=>b.setAttribute("aria-current",k===n));
-    $$(".count").forEach((c,k)=>c.textContent="Feature "+(k+1)+" of "+slides.length);
-    next.textContent=n===slides.length-1?(user?"Go to home":"Create account"):"Next";
-  }
-  bs.forEach((b,k)=>b.onclick=()=>show(k));
-  next.onclick=()=>{i<slides.length-1?show(i+1):location.href=dest};
-  skip.onclick=()=>location.href=skipTo;
-  document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")next.click();if(e.key==="ArrowLeft"&&i>0)show(i-1)});
-  show(0);
-};
 
 /* signup */
 P.signup=()=>{
@@ -235,7 +232,16 @@ P.sales=()=>{
       save(d2);form();render();
     };
   }
-  let chart;
+  const charts={};
+  function mk(old,sel,emptySel,labels,data,label,type,color){
+    if(old)old.destroy();
+    const c=$(sel),e=$(emptySel);if(!c)return null;
+    const none=!labels.length,noLib=!window.Chart;
+    c.hidden=none||noLib;e.hidden=!(none||noLib);
+    e.textContent=noLib?"Chart could not load. Check your internet connection.":"No sales to chart yet.";
+    if(none||noLib)return null;
+    return new Chart(c,{type,data:{labels,datasets:[{label,data,backgroundColor:type==="line"?"rgba(11,31,58,.12)":color,borderColor:color,borderRadius:6,fill:type==="line",tension:.3,pointRadius:4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true},x:{grid:{display:false}}}}});
+  }
   function render(){
     const d=db(),from=$("#from").value,to=$("#to").value;
     const list=d.sales.filter(s=>(!from||s.date>=from)&&(!to||s.date<=to)).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
@@ -243,16 +249,72 @@ P.sales=()=>{
     $("#cards").innerHTML=stat("Revenue",rs(rev),from||to?"in selected dates":"all time")+stat("Transactions",list.length,"sales recorded")+stat("Items sold",units,"units")+stat("Estimated profit",rs(rev-cost),"revenue minus purchase cost");
     $("#rows").innerHTML=list.map(s=>`<tr><td>${fmtDate(s.date)}</td><td><b>${esc(s.name)}</b></td><td>${s.qty}</td><td>${rs(s.price)}</td><td>${rs(s.qty*s.price)}</td></tr>`).join("");
     $("#empty").innerHTML=list.length?"":`<div class="empty">${d.sales.length?"No sales in these dates.":"No sales recorded yet."}</div>`;
-    const by={};list.forEach(s=>by[s.date]=(by[s.date]||0)+s.qty*s.price);
+    const by={},pr={},tp={};
+    list.forEach(x=>{by[x.date]=(by[x.date]||0)+x.qty*x.price;pr[x.date]=(pr[x.date]||0)+x.qty*(x.price-x.cost);tp[x.name]=(tp[x.name]||0)+x.qty});
     const keys=Object.keys(by).sort().slice(-14);
-    if(chart)chart.destroy();
-    const c=$("#chart");if(!c||!window.Chart)return;
-    chart=new Chart(c,{type:"bar",data:{labels:keys.map(k=>new Date(k+"T00:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})),datasets:[{label:"Revenue (Rs)",data:keys.map(k=>by[k]),backgroundColor:"#16c172",borderRadius:6}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true},x:{grid:{display:false}}}}});
+    const lab=keys.map(k=>new Date(k+"T00:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"}));
+    charts.s=mk(charts.s,"#chart","#se",lab,keys.map(k=>by[k]),"Sales (Rs)","bar","#16c172");
+    charts.p=mk(charts.p,"#pchart","#pe",lab,keys.map(k=>Math.round(pr[k]*100)/100),"Profit (Rs)","line","#0b1f3a");
+    const top=Object.entries(tp).sort((x,y)=>y[1]-x[1]).slice(0,5);
+    $("#top").innerHTML=top.length?`<div class="list">${top.map(t=>`<div class="li"><span>${esc(t[0])}</span><b>${t[1]} sold</b></div>`).join("")}</div>`:'<div class="empty">Best-selling products appear after your first sale.</div>';
   }
   ["from","to"].forEach(i=>$("#"+i).addEventListener("input",render));
   $("#clear").onclick=()=>{$("#from").value="";$("#to").value="";render()};
   form();render();
   if(new URLSearchParams(location.search).get("new")){const s=$("#sf");if(s)s.elements.qty.focus()}
+};
+
+/* profile */
+P.profile=()=>{
+  const msg=(t,c)=>{const m=$("#pmsg");m.textContent=t;m.className="msg "+c;m.hidden=!t};
+  function draw(){
+    $("#pav").innerHTML=av(user,"xl");
+    $("#prm").hidden=!user.avatar;
+    $("#pinfo").innerHTML=`<dt>Name</dt><dd>${esc(user.name)}</dd><dt>Business</dt><dd>${esc(user.business)}</dd><dt>Email</dt><dd>${esc(user.email)}</dd><dt>Phone</dt><dd>${esc(user.phone||"Not set")}</dd>`;
+    sidebar();
+  }
+  $("#pfile").onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    if(!/^image\//.test(f.type)){msg("Choose an image file (JPG, PNG or WebP).","bad");return}
+    if(f.size>8*1024*1024){msg("Choose an image smaller than 8 MB.","bad");return}
+    try{const data=await squareImage(f,192);
+      if(setAvatar(data)){msg("Profile picture updated.","ok");draw()}else msg("Could not save the picture. Allow site storage and try again.","bad")}
+    catch(err){msg("That image could not be read. Try another file.","bad")}
+    e.target.value="";
+  };
+  $("#prm").onclick=()=>{if(setAvatar(null)){msg("Profile picture removed.","ok");draw()}};
+  draw();
+};
+
+/* marketplaces (placeholders: see js/marketplaces.js) */
+P.marketplace=()=>{
+  const MP=window.BunekoMarketplaces||{},KEY="buneko_mp_"+user.id;
+  const cfg=()=>read(KEY,{});
+  function render(){
+    const c=cfg();
+    $("#mps").innerHTML=Object.values(MP).map(m=>{
+      const on=c[m.id]&&c[m.id].saved;
+      return `<article class="card mp" data-id="${m.id}"><div class="head"><div class="lg" style="background:${m.color}" aria-hidden="true">${m.ini}</div><div><h3 style="margin:0">${esc(m.name)}</h3><span class="pill ${on?"low":"out"}">${on?"Saved, sync not live":"Not connected"}</span></div></div>
+      <p class="muted">${esc(m.blurb)}</p>
+      <form novalidate>${m.fields.map(f=>`<label>${esc(f.label)}<input name="${f.k}" value="${esc((c[m.id]||{})[f.k]||"")}" autocomplete="off"></label>`).join("")}
+      <div class="row"><button class="btn sm" type="submit">${on?"Update details":"Save details"}</button><button class="btn sm sec" type="button" data-sync>Sync products and orders</button>${on?'<button class="btn sm danger" type="button" data-off>Disconnect</button>':""}</div></form>
+      <p class="msg" hidden role="status"></p><p class="note2">${m.note}</p></article>`}).join("");
+  }
+  $("#mps").addEventListener("submit",e=>{
+    e.preventDefault();const card=e.target.closest(".mp"),id=card.dataset.id,c=cfg();
+    c[id]={saved:true};MP[id].fields.forEach(f=>c[id][f.k]=e.target.elements[f.k].value.trim());
+    write(KEY,c);render();
+  });
+  $("#mps").addEventListener("click",async e=>{
+    const card=e.target.closest(".mp");if(!card)return;const id=card.dataset.id,m=MP[id],box=$(".msg",card);
+    if(e.target.matches("[data-off]")){const c=cfg();delete c[id];write(KEY,c);render()}
+    if(e.target.matches("[data-sync]")){
+      box.hidden=false;box.className="msg ok";box.textContent="Syncing…";
+      try{const r=await m.fetchOrders(cfg()[id]||{});box.textContent="Fetched "+r.length+" orders."}
+      catch(err){box.className="msg bad";box.textContent=err.message}
+    }
+  });
+  render();
 };
 
 /* news */
