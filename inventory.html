@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inventory | Buneko</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css"></head><body data-page="inventory">
 <div class="app"><aside id="side"></aside><main>
-<div class="between"><div><h1>Inventory</h1><p class="sub">Add, edit and track the products you sell.</p></div><button class="btn" id="add">Add New Product</button></div>
-<div class="bar"><input id="q" type="search" placeholder="Search by name or product ID"><select id="cat"><option value="">All categories</option></select>
-<select id="st"><option value="">All stock status</option><option value="ok">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></div>
-<div class="card tw"><table><thead><tr><th>Product ID</th><th>Name</th><th>Category</th><th>Quantity</th><th>Purchase price</th><th>Selling price</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"><tr><td colspan="8" class="load">Loading…</td></tr></tbody></table><div id="empty"></div></div></main></div>
+<div class="between"><div><h1>Inventory</h1><p class="sub" style="margin-bottom:0">Add, edit and track the products you sell.</p></div><button class="btn" id="add">Add new product</button></div>
+<div class="bar"><input id="q" type="search" placeholder="Search by name or product ID" aria-label="Search products"><select id="cat" aria-label="Category"><option value="">All categories</option></select>
+<select id="st" aria-label="Stock status"><option value="">All stock status</option><option value="ok">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></div>
+<div class="card tw"><table><thead><tr><th>Product ID</th><th>Name</th><th>Category</th><th>Quantity</th><th>Purchase price</th><th>Selling price</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table><div id="empty"></div></div></main></div>
 <dialog id="pm"><form id="pf"><h2 id="pt">Add product</h2><input type="hidden" name="id">
 <label>Product name<input name="name" required></label>
 <label>Category<input name="category" list="cats" required><datalist id="cats"></datalist></label>

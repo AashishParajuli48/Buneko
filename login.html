@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Log in | Buneko</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css"></head><body data-page="login">
-<main class="auth"><form id="f" novalidate><h1>Welcome back</h1><p class="sub">Log in to manage your business.</p>
+<main class="auth"><form id="f" novalidate><a class="logo" href="welcome.html"><i>B</i>Buneko</a><h1>Welcome back</h1><p class="sub">Log in to manage your business.</p>
+<p class="msg" id="msg" role="status" hidden></p>
 <label>Email address<input name="email" type="email" autocomplete="email"></label>
 <label>Password<div class="pw"><input name="password" type="password" autocomplete="current-password"><button type="button" class="pw-toggle">Show</button></div></label>
 <div class="between"><label class="chk"><input type="checkbox" name="remember"> Remember me</label><a href="#" id="forgot">Forgot password?</a></div>
