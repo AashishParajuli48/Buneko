@@ -128,7 +128,14 @@ Here's how it works:
 3. **Consider the Local Market:** Recommendations are designed around business opportunities and market conditions in Pokhara.
 4. **Discover Opportunities:** Users can explore different business ideas and identify potential starting points for their entrepreneurial journey.
 
-By connecting people's investment budgets with local business opportunities, Buneko makes business idea discovery easier, more accessible, and more practical.
+By connecting people's investment budgets with local business opportunities, Buneko makes business idea discovery easier, more accessible, and more practical. 
+## Team Members
+* **Aashish Parajuli** – Team leader
+* **Kritagya Adikhari** – Team member
+* **Ashim Purkoti** – Team member
+* **Samip Raj Acharya** – Team member
+
+
 ---
 
 **Buneko – Your Budget. Your Business. Your Beginning.** <!-- Buneko README update -->
