@@ -545,7 +545,7 @@ async function hash(email,pw){
 }
 
 /* ---------- built-in demo account (for presentations) ---------- */
-const DEMO={avatar:"img/demo-profile.jpg",id:"demo",name:"Aarav Sharma",phone:"9800000000",email:"demo@buneko.com",business:"Sharma General Store",password:"Demo@1234"};
+const DEMO={avatar:"assets/demo-profile.jpg",id:"demo",name:"Aarav Sharma",phone:"9800000000",email:"demo@buneko.com",business:"Sharma General Store",password:"Demo@1234"};
 function demoData(){
   let a=20260101;const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   /* name, category, stock now, low-stock level, purchase price, selling price, average units sold per day */
