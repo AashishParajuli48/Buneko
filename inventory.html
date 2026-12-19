@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inventory | Buneko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css"></head><body data-page="inventory">
+<div class="app"><aside id="side"></aside><main>
+<div class="between"><div><h1>Inventory</h1><p class="sub">Add, edit and track the products you sell.</p></div><button class="btn" id="add">Add New Product</button></div>
+<div class="bar"><input id="q" type="search" placeholder="Search by name or product ID"><select id="cat"><option value="">All categories</option></select>
+<select id="st"><option value="">All stock status</option><option value="ok">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></div>
+<div class="card tw"><table><thead><tr><th>Product ID</th><th>Name</th><th>Category</th><th>Quantity</th><th>Purchase price</th><th>Selling price</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"><tr><td colspan="8" class="load">Loading…</td></tr></tbody></table><div id="empty"></div></div></main></div>
+<dialog id="pm"><form id="pf"><h2 id="pt">Add product</h2><input type="hidden" name="id">
+<label>Product name<input name="name" required></label>
+<label>Category<input name="category" list="cats" required><datalist id="cats"></datalist></label>
+<label>Product ID (leave blank to create one)<input name="code"></label>
+<div class="two2"><label>Quantity<input name="quantity" type="number" min="0" step="1" required></label><label>Low-stock level<input name="low_stock" type="number" min="0" step="1" value="5"></label></div>
+<div class="two2"><label>Purchase price (Rs)<input name="purchase_price" type="number" min="0" step="0.01" required></label><label>Selling price (Rs)<input name="selling_price" type="number" min="0" step="0.01" required></label></div>
+<div class="row end"><button type="button" class="btn grey" id="cancel">Cancel</button><button class="btn" type="submit">Save product</button></div></form></dialog>
+<script src="js/script.js"></script></body></html>

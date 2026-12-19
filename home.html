@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home | Buneko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css"></head><body data-page="home">
+<div class="app"><aside id="side"></aside><main>
+<h1>Welcome back, <span id="uname"></span>!</h1><p class="sub">Managing <b id="bname"></b></p>
+<section class="grid4" id="cards"><div class="load">Loading…</div></section>
+<section class="two"><div class="card"><h3>Sales Performance (last 7 days)</h3><canvas id="chart" height="150"></canvas></div>
+<div class="card"><h3>Quick Actions</h3><div class="qa"><a class="btn" href="inventory.html?add=1">Add a product</a><a class="btn sec" href="sales.html?new=1">Record a sale</a><a class="btn sec" href="news.html">Read business news</a></div></div></section>
+<section class="two"><div class="card"><h3>Recent Sales</h3><div id="recent"></div></div><div class="card"><h3>Inventory Overview</h3><div id="inv"></div></div></section>
+<section class="card"><h3>Recent Business Updates</h3><ul class="upd" id="upd"></ul></section></main></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/script.js"></script></body></html>

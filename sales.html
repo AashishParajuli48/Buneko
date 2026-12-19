@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sales | Buneko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css"></head><body data-page="sales">
+<div class="app"><aside id="side"></aside><main>
+<h1>Sales</h1><p class="sub">Record sales and see how your business is doing.</p>
+<section class="grid4" id="cards"></section>
+<section class="two"><div class="card"><h3>Record a sale</h3><div id="saleform"></div></div><div class="card"><h3>Revenue by day</h3><canvas id="chart" height="150"></canvas></div></section>
+<div class="bar"><label class="inl">From<input type="date" id="from"></label><label class="inl">To<input type="date" id="to"></label><button class="btn sm grey" id="clear">Clear dates</button></div>
+<div class="card tw"><table><thead><tr><th>Date</th><th>Product</th><th>Quantity</th><th>Unit price</th><th>Total</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="load">Loading…</td></tr></tbody></table><div id="empty"></div></div></main></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/script.js"></script></body></html>
