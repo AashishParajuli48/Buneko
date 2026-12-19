@@ -1,3 +1,4 @@
+// AI used
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const PORT = 3000, ROOT = __dirname;
 const UF = path.join(ROOT, 'users.json'), DF = path.join(ROOT, 'data.json');

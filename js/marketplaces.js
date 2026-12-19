@@ -6,6 +6,7 @@
  * app secrets must stay private, requests have to be signed, and these sites do not allow
  * direct browser calls. The browser would call your own endpoint, e.g. POST /api/marketplaces/daraz/sync.
  */
+/* AI Used */
 (function(){
   const notLive=(name,what)=>()=>Promise.reject(new Error(
     name+" sync is a placeholder. Nothing was "+what+". Add the server call in js/marketplaces.js to turn it on."));

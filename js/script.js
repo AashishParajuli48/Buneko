@@ -1,4 +1,5 @@
 /* Buneko: shared script. Data is kept in this browser (localStorage). */
+/* AI Used */
 (function(){
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
