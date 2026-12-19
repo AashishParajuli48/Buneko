@@ -130,9 +130,9 @@ Here's how it works:
 
 By connecting people's investment budgets with local business opportunities, Buneko makes business idea discovery easier, more accessible, and more practical. 
 ## Team Members
-* **Aashish parajuli** – Team leader
-* ** kritagya Adikhari** – Team member
-* **Ashim purkoti** – Team member
+* **Aashish Parajuli** – Team leader
+* **Kritagya Adikhari** – Team member
+* **Ashim Purkoti** – Team member
 * **Samip Raj Acharya** – Team member
 
 
