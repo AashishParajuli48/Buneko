@@ -1,4 +1,4 @@
-// AI Useds
+// AI Used
 /* Buneko: shared script. Data is kept in this browser (localStorage). */
 (function(){
 "use strict";
@@ -32,6 +32,32 @@ async function hash(email,pw){
     return Array.from(new Uint8Array(buf)).map(b=>pad(b.toString(16))).join("");
   }catch(e){return "x"+btoa(unescape(encodeURIComponent(text)))}
 }
+
+/* ---------- built-in demo account (for presentations) ---------- */
+const DEMO={id:"demo",name:"Aarav Sharma",phone:"9800000000",email:"demo@buneko.com",business:"Sharma General Store",password:"Demo@1234"};
+function demoData(){
+  let a=20260101;const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  /* name, category, stock now, low-stock level, purchase price, selling price, average units sold per day */
+  const P=[["Basmati Rice 5kg","Grocery",42,10,620,750,1.2],["Mustard Oil 1L","Grocery",18,8,260,320,.4],["Tea Leaves 500g","Grocery",6,8,310,400,.35],
+    ["Instant Noodles (30 pack)","Grocery",55,15,420,540,1.5],["Notebook A4","Stationery",120,20,45,70,2],["Ballpoint Pens (box)","Stationery",0,10,90,140,.3],
+    ["Mobile Charger","Electronics",14,5,350,550,.5],["Earphones","Electronics",9,5,280,480,.3],["Handwash 250ml","Household",4,6,95,140,.28]];
+  const products=P.map((x,i)=>({id:"d"+(i+1),code:"P"+String(i+1).padStart(3,"0"),name:x[0],category:x[1],quantity:x[2],low_stock:x[3],purchase_price:x[4],selling_price:x[5]}));
+  const sales=[];let n=0;
+  for(let o=29;o>=0;o--){const day=new Date();day.setDate(day.getDate()-o);day.setHours(12,0,0,0);
+    products.forEach((p,i)=>{const q=Math.round(rnd()*P[i][6]*2);if(q>0)sales.push({id:"ds"+(++n),pid:p.id,name:p.name,qty:q,price:p.selling_price,cost:p.purchase_price,date:ymd(day),ts:day.getTime()+i*60000})})}
+  const h=3600000,now=Date.now();
+  const updates=[{t:"Sold 3 × Notebook A4 for "+rs(210),at:now-1*h},{t:"Restocked Mobile Charger (+20)",at:now-5*h},{t:"Added product Handwash 250ml",at:now-26*h},{t:"Sold 2 × Basmati Rice 5kg for "+rs(1500),at:now-30*h},{t:"Created your Buneko account for "+DEMO.business,at:now-72*h}];
+  return{products,sales,updates};
+}
+async function seedDemo(force){
+  const list=users(),old=list.find(x=>x.id===DEMO.id);
+  if(old&&!force)return;
+  const u={id:DEMO.id,name:DEMO.name,phone:DEMO.phone,email:DEMO.email,business:DEMO.business,hash:await hash(DEMO.email,DEMO.password)};
+  if(old&&old.avatar)u.avatar=old.avatar;
+  write(K.users,[...list.filter(x=>x.id!==DEMO.id),u]);
+  write(K.data+DEMO.id,demoData());
+}
+const demoReady=page==="login"?seedDemo(false):Promise.resolve();
 
 /* ---------- route guard ---------- */
 const user=session();
@@ -131,7 +157,7 @@ P.login=()=>{
   const f=$("#f"),msg=$("#msg");
   const show=(t,c)=>{msg.textContent=t;msg.className="msg "+c;msg.hidden=!t};
   f.onsubmit=async e=>{
-    e.preventDefault();
+    e.preventDefault();await demoReady;
     const email=f.elements.email.value.trim().toLowerCase(),pw=f.elements.password.value;
     if(!email||!pw){show("Enter your email address and password.","bad");return}
     const u=users().find(x=>x.email===email);
@@ -139,6 +165,7 @@ P.login=()=>{
     login(u,f.elements.remember.checked);
     location.href="home.html";
   };
+  $("#demoBtn").onclick=async()=>{await seedDemo(true);login(users().find(x=>x.id===DEMO.id),false);location.href="home.html"};
   $("#forgot").onclick=e=>{e.preventDefault();show("Password reset by email is not available yet. Create a new account if you cannot sign in.","ok")};
 };
 

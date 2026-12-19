@@ -1,5 +1,5 @@
 /* Buneko: one theme for every page */
-/*AI used*/
+/* AI Used*/
 :root{--bg:#f4f8f6;--surface:#fff;--ink:#0b1f3a;--muted:#5b6a7d;--line:#e3e8ef;--brand:#16c172;--brand-d:#0a8a4e;--brand-dd:#076c3d;--tint:#e4f7ee;--warn:#fff4d6;--warn-ink:#6b4e00;--bad:#c0392b;--bad-tint:#fdecea;--r:14px;--shadow:0 1px 2px rgba(11,31,58,.05),0 6px 20px rgba(11,31,58,.06)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -55,6 +55,8 @@ input.bad{border-color:var(--bad)}
 .auth .between{margin:-4px 0 18px}
 .auth .between a,.alt a{color:var(--brand-d);text-decoration:none;font-weight:600}
 .auth .between a:hover,.alt a:hover{text-decoration:underline}
+.demo{margin-top:18px;padding:14px;border:1px dashed var(--brand);border-radius:12px;background:var(--tint);display:grid;gap:10px}
+.demo p{font-size:14px}.demo small{color:var(--muted);text-align:center}
 .alt{text-align:center;margin-top:18px;color:var(--muted)}
 
 /* welcome */
@@ -150,6 +152,16 @@ dialog h2{margin-bottom:16px}
 .ind em{display:block;font-style:normal;font-weight:700;font-size:14px}
 .ind small{display:block;color:var(--muted);font-size:12px;margin-top:6px}
 .up{color:var(--brand-d)}.dn{color:var(--bad)}
+
+/* inventory extras */
+textarea{display:block;width:100%;margin-top:6px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:500 14px/1.5 "Plus Jakarta Sans",sans-serif;resize:vertical;min-height:210px}
+textarea:focus{border-color:var(--brand);outline:3px solid var(--tint)}
+.pill.grey{background:#eaeef3;color:var(--muted)}
+.ai-answer{background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:14px 16px;font-weight:500;min-height:52px}
+.ai-answer strong{color:var(--brand-dd)}
+.rk{display:flex;gap:12px;align-items:center}
+.rank{width:28px;height:28px;border-radius:9px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.panel-footer{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600;font-size:14px}
 
 /* responsive */
 @media(max-width:900px){
