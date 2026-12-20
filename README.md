@@ -139,6 +139,7 @@ By connecting people's investment budgets with local business opportunities, Bun
 ## 📄 Project Documents
 - [Project Documentation (PDF)](documentation.pdf)
 - [Project Presentation (PDF)](presentation.pdf)
+- [Demo Video] https://drive.google.com/file/d/16FHwc63Ex13EAmzhzgvogH-i9ePRbHLi/view?usp=drive_link
 
 ## ▶️ Setup and Run
 1. Install [Node.js](https://nodejs.org) (LTS version).
